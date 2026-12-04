@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
+  ArrowLeft,
   BarChart3,
   CheckCircle2,
   Edit3,
@@ -47,6 +48,7 @@ interface MyStorePageProps {
   onOpenDashboard: () => void;
   onAdvanceOrderStage: (orderId: string) => void;
   onOpenSellerAdvisor: () => void;
+  onBackToProfile?: () => void;
 }
 
 const VISUAL_PRESETS: { key: VisualArtKey; label: string; image?: string }[] = [
@@ -94,6 +96,7 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
   onOpenDashboard,
   onAdvanceOrderStage,
   onOpenSellerAdvisor,
+  onBackToProfile,
 }) => {
   const [showStoreForm, setShowStoreForm] = useState(false);
   const [storeName, setStoreName] = useState(userStore?.name ?? "Nusa Campus Studio");
@@ -261,7 +264,17 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
   if (!userStore || showStoreForm) {
     return (
       <div className="pb-24 lg:pb-12">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-6 lg:pt-10">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 lg:pt-8 space-y-4">
+          {onBackToProfile && (
+            <button
+              type="button"
+              onClick={onBackToProfile}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#77718F] hover:text-[#4B20DF]"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Profile</span>
+            </button>
+          )}
           <div className="bg-white rounded-3xl border border-[#EDE5FF] p-6 sm:p-8 shadow-xs space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -404,6 +417,16 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
   return (
     <div className="pb-24 lg:pb-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 lg:pt-8 space-y-6">
+        {onBackToProfile && (
+          <button
+            type="button"
+            onClick={onBackToProfile}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#77718F] hover:text-[#4B20DF]"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Profile</span>
+          </button>
+        )}
         {/* Storefront Banner */}
         <section className="bg-white rounded-3xl border border-[#EDE5FF] overflow-hidden shadow-xs">
           <div

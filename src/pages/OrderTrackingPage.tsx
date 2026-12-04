@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ArrowLeft,
   Check,
   Clock,
+  History,
   MapPin,
   Package,
   Truck,
@@ -37,6 +38,8 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
   onBack,
   onShopMore,
 }) => {
+  const [viewTab, setViewTab] = useState<"tracking" | "history">("tracking");
+
   const activeOrder =
     orders.find((o) => o.id === selectedOrderId) ?? orders[0] ?? null;
 
@@ -45,9 +48,9 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-24 text-center space-y-4">
         <div className="bg-white rounded-3xl border border-[#EDE5FF] p-10 space-y-3">
           <Package className="w-12 h-12 text-[#4B20DF] mx-auto" />
-          <h1 className="text-xl font-extrabold text-[#25232D]">No Active Orders Yet</h1>
+          <h1 className="text-xl font-extrabold text-[#25232D]">No Activity Yet</h1>
           <p className="text-sm text-[#77718F]">
-            Once you place an order on PIBMarket, you can track its campus delivery live here.
+            Once you place an order on PIBMarket, your live campus tracking and purchase history will appear here.
           </p>
           <button
             type="button"
@@ -81,15 +84,15 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
             </button>
             <div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-[#25232D]">
-                Order Tracking
+                Activity &amp; History
               </h1>
               <p className="text-xs text-[#77718F] tabular-nums">
-                {orders.length} order(s) recorded
+                {orders.length} order(s) recorded · Live campus tracking &amp; receipts
               </p>
             </div>
           </div>
 
-          {canAdvance && (
+          {viewTab === "tracking" && canAdvance && (
             <button
               type="button"
               onClick={() => onAdvanceStage(activeOrder.id)}
@@ -100,6 +103,80 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
             </button>
           )}
         </div>
+
+        {/* Activity & History Tabs */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setViewTab("tracking")}
+            className={`min-h-[40px] px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+              viewTab === "tracking"
+                ? "bg-[#4B20DF] text-white"
+                : "bg-white border border-[#EDE5FF] text-[#77718F] hover:text-[#25232D]"
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            <span>Active Tracking</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewTab("history")}
+            className={`min-h-[40px] px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+              viewTab === "history"
+                ? "bg-[#4B20DF] text-white"
+                : "bg-white border border-[#EDE5FF] text-[#77718F] hover:text-[#25232D]"
+            }`}
+          >
+            <History className="w-4 h-4" />
+            <span>Order History ({orders.length})</span>
+          </button>
+        </div>
+
+        {viewTab === "history" ? (
+          <div className="space-y-3">
+            {orders.map((ord) => (
+              <div
+                key={ord.id}
+                className="bg-white rounded-3xl border border-[#EDE5FF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="w-14 h-14 rounded-2xl overflow-hidden border border-[#EDE5FF] shrink-0">
+                    <ProductVisual
+                      image={ord.items[0]?.image}
+                      visualKey={ord.items[0]?.visualKey ?? "tote"}
+                      alt={ord.items[0]?.name ?? "Order item"}
+                      className="w-full h-full"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#4B20DF] tabular-nums">
+                      {ord.id} · {ord.stage}
+                    </div>
+                    <h2 className="font-bold text-sm text-[#25232D] mt-0.5">
+                      {ord.items.map((i) => `${i.name} (×${i.quantity})`).join(", ")}
+                    </h2>
+                    <div className="text-xs text-[#77718F] mt-1 tabular-nums">
+                      {ord.createdAt} · {ord.paymentStatus} ·{" "}
+                      <strong className="text-[#25232D]">{formatRupiah(ord.total)}</strong>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectOrder(ord.id);
+                    setViewTab("tracking");
+                  }}
+                  className="min-h-[40px] px-4 rounded-xl bg-[#EDE5FF] hover:bg-[#4B20DF] text-[#4B20DF] hover:text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shrink-0"
+                >
+                  <span>View Timeline</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
 
         {/* Order Selector Tabs if multiple orders */}
         {orders.length > 1 && (
@@ -258,6 +335,8 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

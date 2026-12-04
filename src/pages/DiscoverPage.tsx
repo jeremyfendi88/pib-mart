@@ -95,6 +95,18 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
       result = [...result].sort((a, b) => b.rating - a.rating);
     } else if (sortBy === "most-sold") {
       result = [...result].sort((a, b) => b.soldCount - a.soldCount);
+    } else if (activeFilter === "for-you") {
+      const nonFood = result.filter((i) => i.category !== "Food & Beverage");
+      const food = result.filter((i) => i.category === "Food & Beverage");
+      const interleaved: MarketplaceItem[] = [];
+      let nfIdx = 0;
+      let fIdx = 0;
+      while (nfIdx < nonFood.length || fIdx < food.length) {
+        if (nfIdx < nonFood.length) interleaved.push(nonFood[nfIdx++]);
+        if (nfIdx < nonFood.length) interleaved.push(nonFood[nfIdx++]);
+        if (fIdx < food.length) interleaved.push(food[fIdx++]);
+      }
+      result = interleaved;
     }
 
     return result;

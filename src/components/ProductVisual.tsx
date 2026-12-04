@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import {
+  BadgeCheck,
   BookOpen,
   Camera,
   Coffee,
+  CupSoda,
   Film,
+  Gift,
   Layers,
   Palette,
   Shirt,
@@ -90,6 +93,24 @@ const ART_STYLES: Record<
     secondary: "#4B20DF",
     label: "Peer Mentoring",
   },
+  tumbler: {
+    bg: "from-[#25232D] via-[#301078] to-[#4B20DF]",
+    accent: "#FFB500",
+    secondary: "#FFFFFF",
+    label: "Campus Gear",
+  },
+  lanyard: {
+    bg: "from-[#EDE5FF] via-[#E6DAFF] to-[#D7C4FF]",
+    accent: "#4B20DF",
+    secondary: "#301078",
+    label: "Campus ID Kit",
+  },
+  craft: {
+    bg: "from-[#7C4D2B] via-[#9C663F] to-[#B87E52]",
+    accent: "#FFB500",
+    secondary: "#FFF6DA",
+    label: "Balinese Craft",
+  },
 };
 
 function renderVectorIcon(key: VisualArtKey, isLightText: boolean) {
@@ -114,6 +135,12 @@ function renderVectorIcon(key: VisualArtKey, isLightText: boolean) {
       return <Layers className={cls} color={strokeColor} strokeWidth={1.6} />;
     case "brownies":
       return <Sparkles className={cls} color={strokeColor} strokeWidth={1.6} />;
+    case "tumbler":
+      return <CupSoda className={cls} color={strokeColor} strokeWidth={1.6} />;
+    case "lanyard":
+      return <BadgeCheck className={cls} color={strokeColor} strokeWidth={1.6} />;
+    case "craft":
+      return <Gift className={cls} color={strokeColor} strokeWidth={1.6} />;
     default:
       return <ShoppingBag className={cls} color={strokeColor} strokeWidth={1.6} />;
   }
@@ -143,7 +170,8 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
   }
 
   const art = ART_STYLES[visualKey] ?? ART_STYLES.tote;
-  const isLightBackdrop = visualKey === "tote" || visualKey === "tutoring";
+  const isLightBackdrop =
+    visualKey === "tote" || visualKey === "tutoring" || visualKey === "lanyard";
 
   return (
     <div

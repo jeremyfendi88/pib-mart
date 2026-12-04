@@ -34,7 +34,10 @@ export type VisualArtKey =
   | "branding"
   | "photography"
   | "video"
-  | "tutoring";
+  | "tutoring"
+  | "tumbler"
+  | "lanyard"
+  | "craft";
 
 export interface ProductSpec {
   label: string;

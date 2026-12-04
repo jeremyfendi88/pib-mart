@@ -1,11 +1,11 @@
 import React from "react";
 import {
   Bell,
+  Clock,
   Compass,
   Home,
   Plus,
   ShoppingBag,
-  Store,
   User,
   Briefcase,
   PackagePlus,
@@ -37,8 +37,7 @@ export const DesktopTopNav: React.FC<TopNavProps> = ({
   const navItems: { label: string; route: PageRoute }[] = [
     { label: "Home", route: "home" },
     { label: "Discover", route: "discover" },
-    { label: "My Store", route: "my-store" },
-    { label: "Orders", route: "order-tracking" },
+    { label: "Activity & History", route: "order-tracking" },
     { label: "Profile", route: "profile" },
   ];
 
@@ -57,7 +56,11 @@ export const DesktopTopNav: React.FC<TopNavProps> = ({
           {navItems.map((nav) => {
             const active =
               currentRoute === nav.route ||
-              (nav.route === "my-store" && currentRoute === "seller-dashboard");
+              (nav.route === "order-tracking" &&
+                currentRoute === "order-confirmation") ||
+              (nav.route === "profile" &&
+                (currentRoute === "my-store" ||
+                  currentRoute === "seller-dashboard"));
             return (
               <button
                 key={nav.route}
@@ -140,11 +143,12 @@ export const MobileBottomNav: React.FC<BottomNavProps> = ({
 }) => {
   const isHome = currentRoute === "home";
   const isDiscover = currentRoute === "discover";
-  const isStore = currentRoute === "my-store" || currentRoute === "seller-dashboard";
+  const isActivity =
+    currentRoute === "order-tracking" || currentRoute === "order-confirmation";
   const isProfile =
     currentRoute === "profile" ||
-    currentRoute === "order-tracking" ||
-    currentRoute === "order-confirmation";
+    currentRoute === "my-store" ||
+    currentRoute === "seller-dashboard";
 
   return (
     <nav
@@ -187,13 +191,13 @@ export const MobileBottomNav: React.FC<BottomNavProps> = ({
 
         <button
           type="button"
-          onClick={() => onNavigate("my-store")}
+          onClick={() => onNavigate("order-tracking")}
           className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
-            isStore ? "text-[#4B20DF]" : "text-[#77718F]"
+            isActivity ? "text-[#4B20DF]" : "text-[#77718F]"
           }`}
         >
-          <Store className={`w-5 h-5 ${isStore ? "stroke-[2.5]" : "stroke-[1.9]"}`} />
-          <span className="text-[11px] font-semibold">My Store</span>
+          <Clock className={`w-5 h-5 ${isActivity ? "stroke-[2.5]" : "stroke-[1.9]"}`} />
+          <span className="text-[11px] font-semibold">Activity</span>
         </button>
 
         <button

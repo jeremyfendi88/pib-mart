@@ -127,6 +127,48 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           </div>
         </section>
 
+        {/* Featured My Store Card in Profile */}
+        <section className="bg-white rounded-3xl border border-[#EDE5FF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <div
+              className="w-12 h-12 rounded-2xl text-white font-extrabold text-sm flex items-center justify-center shrink-0"
+              style={{ backgroundColor: userStore?.accentColor ?? "#4B20DF" }}
+            >
+              {userStore ? userStore.initials : <Store className="w-5 h-5" />}
+            </div>
+            <div>
+              <div className="text-xs font-bold text-[#4B20DF]">My Store</div>
+              <h2 className="font-bold text-base text-[#25232D]">
+                {userStore ? userStore.name : "Launch Your Campus Store"}
+              </h2>
+              <p className="text-xs text-[#77718F] tabular-nums">
+                {userStore
+                  ? `${myProductsCount} listing(s) · ${userStore.campusLocation}`
+                  : "Sell snacks, merch, stationery, or student services on PIBMarket"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {userStore && (
+              <button
+                type="button"
+                onClick={() => onNavigate("seller-dashboard")}
+                className="min-h-[40px] px-4 rounded-xl bg-[#EDE5FF] hover:bg-[#DFD2FF] text-[#4B20DF] text-xs font-bold transition-colors"
+              >
+                Seller Dashboard
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onNavigate("my-store")}
+              className="min-h-[40px] px-4 rounded-xl bg-[#4B20DF] hover:bg-[#301078] text-white text-xs font-bold transition-colors"
+            >
+              {userStore ? "Manage My Store" : "Create Store"}
+            </button>
+          </div>
+        </section>
+
         {/* Subview Breadcrumb */}
         {subView !== "menu" && (
           <button
@@ -173,25 +215,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   <div className="font-bold text-sm text-[#25232D]">My Products</div>
                   <div className="text-xs text-[#77718F] tabular-nums">
                     {userStore ? `${myProductsCount} active listings` : "Create a store to list products"}
-                  </div>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-[#77718F]" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate("my-store")}
-              className="w-full px-5 py-4 flex items-center justify-between hover:bg-[#F9F7FF] transition-colors text-left"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#EDE5FF] text-[#4B20DF] flex items-center justify-center">
-                  <Store className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="font-bold text-sm text-[#25232D]">My Store</div>
-                  <div className="text-xs text-[#77718F]">
-                    {userStore ? userStore.name : "Launch your PIB campus storefront"}
                   </div>
                 </div>
               </div>

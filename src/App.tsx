@@ -362,6 +362,7 @@ export default function App() {
             setAdvisorMode("seller");
             setAdvisorOpen(true);
           }}
+          onBackToProfile={() => navigateTo("profile")}
         />
       )}
 
