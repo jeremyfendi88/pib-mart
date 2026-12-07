@@ -3,6 +3,7 @@ import {
   ArrowUpDown,
   CheckCircle2,
   Film,
+  LayoutGrid,
   Search,
   Sparkles,
   Star,
@@ -15,7 +16,7 @@ import type {
   StoreProfile,
 } from "../types/marketplace";
 import { ProductCard } from "../components/ProductCard";
-import { formatRupiah } from "../utils/format";
+import { TikTokForYouFeed } from "../components/TikTokForYouFeed";
 
 interface DiscoverPageProps {
   listings: MarketplaceItem[];
@@ -43,39 +44,6 @@ const FILTER_TABS: { id: DiscoverFilter; label: string }[] = [
   { id: "best-sellers", label: "Best Sellers" },
 ];
 
-const PROMO_VIDEOS = [
-  {
-    id: "promo-brownies",
-    itemId: "prod-brownies-box",
-    title: "Freshly Baked Homemade Brownies",
-    subtitle: "Promo 22% OFF · Free Campus Hand-Off",
-    sellerName: "Sweet Bites",
-    badge: "Promo Deal",
-    videoSrc: "/assets/videos/promo_brownies.mp4",
-    posterSrc: "/src/assets/images/product_brownies_box_1796371953726.jpg",
-  },
-  {
-    id: "promo-tote",
-    itemId: "prod-pib-tote",
-    title: "PIB Official Heritage Tote Bag",
-    subtitle: "14oz Organic Canvas · Fits 15\" Laptop",
-    sellerName: "Bali Craft",
-    badge: "Campus Merch",
-    videoSrc: "/assets/videos/promo_tote.mp4",
-    posterSrc: "/src/assets/images/product_pib_tote_bag_1796371954211.jpg",
-  },
-  {
-    id: "promo-design",
-    itemId: "serv-graphic-design",
-    title: "Fast-Turnaround Campus Design Studio",
-    subtitle: "Posters, Event Feeds & Brand Kits",
-    sellerName: "Pixel Studio",
-    badge: "Creative Service",
-    videoSrc: "/assets/videos/promo_design.mp4",
-    posterSrc: "/src/assets/images/product_design_studio_1796371955512.jpg",
-  },
-];
-
 export const DiscoverPage: React.FC<DiscoverPageProps> = ({
   listings,
   stores,
@@ -91,6 +59,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
   onOpenAdvisor,
 }) => {
   const [sortBy, setSortBy] = useState<SortOption>("recommended");
+  const [forYouMode, setForYouMode] = useState<"reels" | "catalog">("reels");
 
   const filteredStores = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -305,91 +274,79 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
               Show All Marketplace Items
             </button>
           </div>
-        ) : (
-          <div className="space-y-6">
-            {activeFilter === "for-you" && !searchQuery.trim() && (
-              <section aria-label="Promotional videos" className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-[#EDE5FF] text-[#4B20DF] flex items-center justify-center shrink-0">
-                      <Film className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h2 className="text-base sm:text-lg font-extrabold text-[#25232D]">
-                        Video Promosi Pilihan
-                      </h2>
-                      <p className="text-[11px] sm:text-xs text-[#77718F]">
-                        Cuplikan produk & layanan unggulan komunitas PIB College
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-3.5 overflow-x-auto no-scrollbar snap-x pb-1 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible">
-                  {PROMO_VIDEOS.map((promo) => {
-                    const linkedItem = listings.find((l) => l.id === promo.itemId);
-                    return (
-                      <div
-                        key={promo.id}
-                        className="w-[82%] sm:w-[62%] md:w-auto shrink-0 snap-start bg-white rounded-2xl border border-[#EDE5FF] overflow-hidden shadow-xs flex flex-col"
-                      >
-                        <div className="relative aspect-video bg-[#1E0E4B]">
-                          <video
-                            src={promo.videoSrc}
-                            poster={promo.posterSrc}
-                            controls
-                            muted
-                            loop
-                            playsInline
-                            preload="metadata"
-                            className="w-full h-full object-cover"
-                          />
-                          <span className="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-[#FFB500] text-[#25232D] text-[10px] font-extrabold shadow-xs">
-                            {promo.badge}
-                          </span>
-                        </div>
-                        <div className="p-3.5 flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-[11px] font-semibold text-[#4B20DF] truncate">
-                              {promo.sellerName}
-                            </div>
-                            <h3 className="text-sm font-bold text-[#25232D] truncate">
-                              {promo.title}
-                            </h3>
-                            <p className="text-[11px] text-[#77718F] truncate">
-                              {linkedItem ? formatRupiah(linkedItem.price) : promo.subtitle}
-                            </p>
-                          </div>
-                          {linkedItem && (
-                            <button
-                              type="button"
-                              onClick={() => onSelectProduct(linkedItem)}
-                              className="min-h-[36px] px-3 rounded-xl bg-[#EDE5FF] hover:bg-[#4B20DF] text-[#4B20DF] hover:text-white text-xs font-bold transition-colors shrink-0"
-                            >
-                              Lihat
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-              {filteredListings.map((item) => (
-                <ProductCard
-                  key={item.id}
-                  item={item}
-                  isFavorite={favorites.includes(item.id)}
-                  onSelect={onSelectProduct}
-                  onToggleFavorite={onToggleFavorite}
-                  onAddToCart={onAddToCart}
-                  onSelectStore={onSelectStore}
-                />
-              ))}
+        ) : activeFilter === "for-you" && !searchQuery.trim() ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex p-1 rounded-xl bg-white border border-[#EDE5FF]">
+                <button
+                  type="button"
+                  onClick={() => setForYouMode("reels")}
+                  className={`min-h-[34px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                    forYouMode === "reels"
+                      ? "bg-[#4B20DF] text-white"
+                      : "text-[#77718F] hover:text-[#25232D]"
+                  }`}
+                >
+                  <Film className="w-3.5 h-3.5" />
+                  <span>Video Feed</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setForYouMode("catalog")}
+                  className={`min-h-[34px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                    forYouMode === "catalog"
+                      ? "bg-[#4B20DF] text-white"
+                      : "text-[#77718F] hover:text-[#25232D]"
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span>Katalog ({filteredListings.length})</span>
+                </button>
+              </div>
+              <span className="text-[11px] font-medium text-[#77718F] hidden sm:inline">
+                Scroll ke atas/bawah untuk ganti video promosi
+              </span>
             </div>
+
+            {forYouMode === "reels" ? (
+              <TikTokForYouFeed
+                listings={listings}
+                stores={stores}
+                favorites={favorites}
+                onSelectProduct={onSelectProduct}
+                onSelectStore={onSelectStore}
+                onToggleFavorite={onToggleFavorite}
+                onAddToCart={onAddToCart}
+              />
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                {filteredListings.map((item) => (
+                  <ProductCard
+                    key={item.id}
+                    item={item}
+                    isFavorite={favorites.includes(item.id)}
+                    onSelect={onSelectProduct}
+                    onToggleFavorite={onToggleFavorite}
+                    onAddToCart={onAddToCart}
+                    onSelectStore={onSelectStore}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            {filteredListings.map((item) => (
+              <ProductCard
+                key={item.id}
+                item={item}
+                isFavorite={favorites.includes(item.id)}
+                onSelect={onSelectProduct}
+                onToggleFavorite={onToggleFavorite}
+                onAddToCart={onAddToCart}
+                onSelectStore={onSelectStore}
+              />
+            ))}
           </div>
         )}
       </div>
