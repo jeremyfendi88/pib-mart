@@ -6,64 +6,37 @@ interface PIBLogoProps {
   showText?: boolean;
 }
 
+const PIB_LOGO_SRC = "/assets/aistudio/pibmarket_logo_transparent.png";
+
 export const PIBLogo: React.FC<PIBLogoProps> = ({
   size = "md",
   light = false,
-  showText = true,
 }) => {
-  const iconDims = size === "lg" ? 48 : size === "sm" ? 28 : 34;
-  const textSize =
-    size === "lg" ? "text-2xl" : size === "sm" ? "text-base" : "text-xl";
+  const heightClasses =
+    size === "lg"
+      ? "h-12 sm:h-14"
+      : size === "sm"
+      ? "h-7 sm:h-8"
+      : "h-8 sm:h-9";
+
+  const containerClasses = light
+    ? size === "lg"
+      ? "bg-white/95 px-4 py-2.5 rounded-2xl shadow-md ring-1 ring-[#EDE5FF]/60"
+      : size === "sm"
+      ? "bg-white/95 px-2.5 py-1 rounded-xl shadow-xs ring-1 ring-[#EDE5FF]/60"
+      : "bg-white/95 px-3 py-1.5 rounded-xl shadow-sm ring-1 ring-[#EDE5FF]/60"
+    : "";
 
   return (
-    <span className="inline-flex items-center gap-2.5 shrink-0 select-none">
-      <svg
-        width={iconDims}
-        height={iconDims}
-        viewBox="0 0 40 40"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <defs>
-          <linearGradient id="pibGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#4B20DF" />
-            <stop offset="100%" stopColor="#301078" />
-          </linearGradient>
-        </defs>
-        <rect x="2" y="2" width="36" height="36" rx="11" fill={light ? "#FFFFFF" : "url(#pibGrad)"} />
-        <path
-          d="M14 14.5C14 11.4624 16.4624 9 19.5 9H20.5C23.5376 9 26 11.4624 26 14.5V16H14V14.5Z"
-          stroke={light ? "#4B20DF" : "#FFB500"}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <rect
-          x="10.5"
-          y="15.5"
-          width="19"
-          height="15"
-          rx="4"
-          fill={light ? "#4B20DF" : "#FFFFFF"}
-        />
-        <path
-          d="M16.5 23L19.2 25.6L24 20.5"
-          stroke={light ? "#FFB500" : "#4B20DF"}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      {showText && (
-        <span
-          className={`font-extrabold tracking-tight whitespace-nowrap ${textSize} ${
-            light ? "text-white" : "text-[#25232D]"
-          }`}
-        >
-          PIB<span className={light ? "text-[#FFB500]" : "text-[#4B20DF]"}>Market</span>
-        </span>
-      )}
+    <span
+      className={`inline-flex items-center justify-center shrink-0 select-none ${containerClasses}`}
+    >
+      <img
+        src={PIB_LOGO_SRC}
+        alt="PIBMarket"
+        draggable={false}
+        className={`${heightClasses} w-auto object-contain block`}
+      />
     </span>
   );
 };

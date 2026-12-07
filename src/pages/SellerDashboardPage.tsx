@@ -12,6 +12,7 @@ import type {
   MarketplaceOrder,
   StoreProfile,
 } from "../types/marketplace";
+import { PIBLogo } from "../components/PIBLogo";
 import { formatRupiah } from "../utils/format";
 
 interface SellerDashboardPageProps {
@@ -74,9 +75,12 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#25232D]">
-                Seller Dashboard
-              </h1>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-[#25232D]">
+                  Seller Dashboard
+                </h1>
+                <PIBLogo size="sm" />
+              </div>
               <p className="text-xs text-[#77718F]">
                 {userStore?.name ?? "Campus Store"} · Real-time revenue & listing analytics
               </p>

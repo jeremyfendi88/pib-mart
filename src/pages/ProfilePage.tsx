@@ -21,6 +21,7 @@ import type {
   StoreProfile,
   UserProfile,
 } from "../types/marketplace";
+import { PIBLogo } from "../components/PIBLogo";
 import { ProductCard } from "../components/ProductCard";
 
 interface ProfilePageProps {
@@ -83,6 +84,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 lg:pt-8 space-y-6">
         {/* Profile Header Card */}
         <section className="bg-gradient-to-br from-[#301078] via-[#4B20DF] to-[#5B32EE] text-white rounded-3xl p-6 shadow-md">
+          <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/15">
+            <PIBLogo size="sm" light />
+            <span className="text-[11px] font-semibold text-white/80 tracking-wide">
+              Campus Member Profile
+            </span>
+          </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 rounded-2xl bg-[#FFB500] text-[#25232D] font-extrabold text-xl flex items-center justify-center shrink-0 shadow-sm">

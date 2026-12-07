@@ -82,6 +82,16 @@ const VISUAL_PRESETS: { key: VisualArtKey; label: string; image?: string }[] = [
   { key: "tutoring", label: "Tutoring Graphic" },
 ];
 
+const PRESET_STORE_CATEGORIES = [
+  "Food & Beverage",
+  "Design & Media",
+  "Merchandise",
+  "Stationery & Tutoring",
+] as const;
+
+const isPresetStoreCategory = (category?: string): boolean =>
+  Boolean(category && (PRESET_STORE_CATEGORIES as readonly string[]).includes(category));
+
 export const MyStorePage: React.FC<MyStorePageProps> = ({
   user,
   userStore,
@@ -107,8 +117,17 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
     userStore?.description ??
       "Official PIB student storefront offering quality goods and fast campus delivery."
   );
-  const [storeCategory, setStoreCategory] = useState(
-    userStore?.category ?? "Food & Beverage"
+  const [storeCategory, setStoreCategory] = useState(() =>
+    userStore
+      ? isPresetStoreCategory(userStore.category)
+        ? userStore.category
+        : "Others"
+      : "Food & Beverage"
+  );
+  const [customCategory, setCustomCategory] = useState(() =>
+    userStore && !isPresetStoreCategory(userStore.category)
+      ? userStore.category
+      : ""
   );
   const [storeLocation, setStoreLocation] = useState(
     userStore?.campusLocation ?? "PIB Main Student Center"
@@ -132,8 +151,33 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
 
   const [activeTab, setActiveTab] = useState<"listings" | "orders">("listings");
 
+  const syncStoreFormFromProfile = (store: StoreProfile) => {
+    setStoreName(store.name);
+    setStoreTagline(store.tagline);
+    setStoreDesc(store.description);
+    if (isPresetStoreCategory(store.category)) {
+      setStoreCategory(store.category);
+      setCustomCategory("");
+    } else {
+      setStoreCategory("Others");
+      setCustomCategory(store.category);
+    }
+    setStoreLocation(store.campusLocation);
+    setStorePhone(store.contactPhone);
+    setStoreColor(store.accentColor);
+  };
+
+  useEffect(() => {
+    if (userStore) {
+      syncStoreFormFromProfile(userStore);
+    }
+  }, [userStore]);
+
   useEffect(() => {
     if (initialModalMode === "create-store") {
+      if (userStore) {
+        syncStoreFormFromProfile(userStore);
+      }
       setShowStoreForm(true);
       onClearInitialModal();
     } else if (initialModalMode === "add-product" || initialModalMode === "add-service") {
@@ -171,11 +215,14 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
   const handleStoreSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!storeName.trim()) return;
+    const resolvedCategory =
+      storeCategory === "Others" ? customCategory.trim() : storeCategory;
+    if (!resolvedCategory) return;
     onSaveStore({
       name: storeName,
       tagline: storeTagline,
       description: storeDesc,
-      category: storeCategory,
+      category: resolvedCategory,
       campusLocation: storeLocation,
       contactPhone: storePhone,
       accentColor: storeColor,
@@ -330,10 +377,14 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#25232D] mb-1">
+                  <label
+                    htmlFor="store-primary-category"
+                    className="block text-xs font-semibold text-[#25232D] mb-1"
+                  >
                     Primary Category
                   </label>
                   <select
+                    id="store-primary-category"
                     value={storeCategory}
                     onChange={(e) => setStoreCategory(e.target.value)}
                     className="w-full h-11 px-3 rounded-xl border border-[#EDE5FF] text-sm bg-white outline-none focus:border-[#4B20DF]"
@@ -342,7 +393,19 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
                     <option value="Design & Media">Design & Media</option>
                     <option value="Merchandise">Merchandise</option>
                     <option value="Stationery & Tutoring">Stationery & Tutoring</option>
+                    <option value="Others">Others</option>
                   </select>
+                  {storeCategory === "Others" && (
+                    <input
+                      type="text"
+                      value={customCategory}
+                      onChange={(e) => setCustomCategory(e.target.value)}
+                      placeholder="Enter your category..."
+                      aria-label="Custom Primary Category"
+                      required
+                      className="mt-2.5 w-full h-11 px-3.5 rounded-xl border border-[#EDE5FF] text-sm outline-none focus:border-[#4B20DF]"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#25232D] mb-1">
@@ -437,7 +500,10 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
           >
             <button
               type="button"
-              onClick={() => setShowStoreForm(true)}
+              onClick={() => {
+                syncStoreFormFromProfile(userStore);
+                setShowStoreForm(true);
+              }}
               className="min-h-[36px] px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1.5 backdrop-blur-xs"
             >
               <Edit3 className="w-3.5 h-3.5" />
@@ -459,6 +525,9 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-[#4B20DF]" />
                 </div>
                 <p className="text-xs text-[#77718F]">{userStore.tagline}</p>
+                <p className="text-xs font-semibold text-[#4B20DF] mt-0.5">
+                  {userStore.category} · {userStore.campusLocation}
+                </p>
               </div>
             </div>
 
