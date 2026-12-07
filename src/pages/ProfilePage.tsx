@@ -106,7 +106,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-white/80 mt-0.5">
-                  {user?.username ?? "@guest.pib"} · NIM {user?.studentId ?? "GUEST"}
+                  {user?.username ?? "@guest.pib"}
+                  {user?.studentId ? ` · NIM ${user.studentId}` : !user ? " · NIM GUEST" : ""}
                 </p>
               </div>
             </div>

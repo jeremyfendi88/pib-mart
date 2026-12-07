@@ -90,7 +90,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const handleSignUpSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    if (!fullName.trim() || !studentId.trim() || !email.trim() || !phone.trim()) {
+    if (
+      !fullName.trim() ||
+      (accountType === "Student" && !studentId.trim()) ||
+      !email.trim() ||
+      !phone.trim()
+    ) {
       setErrorMsg("Please complete all required campus profile fields.");
       return;
     }
@@ -106,7 +111,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       setErrorMsg("Password and confirm password do not match.");
       return;
     }
-    onSignUp({ fullName, studentId, email, phone, accountType });
+    onSignUp({
+      fullName,
+      studentId: accountType === "Student" ? studentId.trim() : "",
+      email,
+      phone,
+      accountType,
+    });
   };
 
   return (
@@ -273,7 +284,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div
+                className={
+                  accountType === "Student"
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    : ""
+                }
+              >
                 <div>
                   <label className="block text-xs font-semibold text-[#25232D] mb-1">
                     Full Name
@@ -287,19 +304,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     required
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#25232D] mb-1">
-                    Student ID / NIM
-                  </label>
-                  <input
-                    type="text"
-                    value={studentId}
-                    onChange={(e) => setStudentId(e.target.value)}
-                    placeholder="2401030042"
-                    className="w-full h-10 px-3 rounded-xl border border-[#EDE5FF] bg-[#F9F7FF]/50 text-sm tabular-nums focus:bg-white focus:border-[#4B20DF] outline-none"
-                    required
-                  />
-                </div>
+                {accountType === "Student" && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#25232D] mb-1">
+                      Student ID / NIM
+                    </label>
+                    <input
+                      type="text"
+                      value={studentId}
+                      onChange={(e) => setStudentId(e.target.value)}
+                      placeholder="2401030042"
+                      className="w-full h-10 px-3 rounded-xl border border-[#EDE5FF] bg-[#F9F7FF]/50 text-sm tabular-nums focus:bg-white focus:border-[#4B20DF] outline-none"
+                      required
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
