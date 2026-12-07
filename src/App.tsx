@@ -344,6 +344,14 @@ export default function App() {
             mp.createOrUpdateStore(payload);
             showToast("Store profile saved");
           }}
+          onUpdateKtp={(ktp) => {
+            mp.updateStoreKtpVerification(ktp);
+            showToast(
+              ktp.status === "verified"
+                ? "KTP Seller Identity verified!"
+                : "KTP verification submitted"
+            );
+          }}
           onAddListing={(payload) => {
             mp.addListing(payload);
             showToast("Listing published to PIBMarket!");

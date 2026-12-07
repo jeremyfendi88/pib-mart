@@ -81,6 +81,17 @@ export interface MarketplaceItem {
   ownerUserId?: string;
 }
 
+export type KtpVerificationStatus = "unverified" | "pending" | "verified";
+
+export interface SellerKtpVerification {
+  fullNameOnKtp: string;
+  nik: string;
+  ktpImageName?: string;
+  ktpImagePreview?: string;
+  status: KtpVerificationStatus;
+  submittedAt?: string;
+}
+
 export interface StoreProfile {
   id: string;
   name: string;
@@ -96,6 +107,7 @@ export interface StoreProfile {
   accentColor: string;
   initials: string;
   ownerUserId?: string;
+  ktpVerification?: SellerKtpVerification;
 }
 
 export interface UserProfile {

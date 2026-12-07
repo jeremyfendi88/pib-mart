@@ -3,13 +3,16 @@ import {
   ArrowLeft,
   BarChart3,
   CheckCircle2,
+  CreditCard,
   Edit3,
   Minus,
   Package,
   Plus,
+  ShieldCheck,
   Sparkles,
   Store,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import type {
@@ -17,6 +20,7 @@ import type {
   ListingKind,
   MarketplaceItem,
   MarketplaceOrder,
+  SellerKtpVerification,
   StoreProfile,
   UserProfile,
   VisualArtKey,
@@ -39,7 +43,9 @@ interface MyStorePageProps {
     campusLocation: string;
     contactPhone: string;
     accentColor: string;
+    ktpVerification?: SellerKtpVerification;
   }) => void;
+  onUpdateKtp: (ktp: SellerKtpVerification) => void;
   onAddListing: (
     payload: Omit<MarketplaceItem, "id" | "rating" | "reviewCount" | "soldCount" | "soldDisplay">
   ) => void;
@@ -100,6 +106,7 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
   initialModalMode,
   onClearInitialModal,
   onSaveStore,
+  onUpdateKtp,
   onAddListing,
   onUpdateListing,
   onDeleteListing,
@@ -137,6 +144,20 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
   );
   const [storeColor, setStoreColor] = useState(userStore?.accentColor ?? "#4B20DF");
 
+  // Seller Identity (KTP Verification) state
+  const [ktpFullName, setKtpFullName] = useState(
+    userStore?.ktpVerification?.fullNameOnKtp ?? user?.fullName ?? ""
+  );
+  const [ktpNik, setKtpNik] = useState(userStore?.ktpVerification?.nik ?? "");
+  const [ktpImageName, setKtpImageName] = useState(
+    userStore?.ktpVerification?.ktpImageName ?? ""
+  );
+  const [ktpImagePreview, setKtpImagePreview] = useState(
+    userStore?.ktpVerification?.ktpImagePreview ?? ""
+  );
+  const [ktpError, setKtpError] = useState<string | null>(null);
+  const [showKtpModal, setShowKtpModal] = useState(false);
+
   // Product modal state
   const [showListingModal, setShowListingModal] = useState(false);
   const [editingItem, setEditingItem] = useState<MarketplaceItem | null>(null);
@@ -165,6 +186,11 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
     setStoreLocation(store.campusLocation);
     setStorePhone(store.contactPhone);
     setStoreColor(store.accentColor);
+    setKtpFullName(store.ktpVerification?.fullNameOnKtp ?? user?.fullName ?? "");
+    setKtpNik(store.ktpVerification?.nik ?? "");
+    setKtpImageName(store.ktpVerification?.ktpImageName ?? "");
+    setKtpImagePreview(store.ktpVerification?.ktpImagePreview ?? "");
+    setKtpError(null);
   };
 
   useEffect(() => {
@@ -212,12 +238,67 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
     ? listings.filter((l) => l.storeId === userStore.id)
     : [];
 
+  const handleKtpFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setKtpError(null);
+    setKtpImageName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setKtpImagePreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const buildKtpPayload = (requireFields: boolean): SellerKtpVerification | null | undefined => {
+    const cleanNik = ktpNik.replace(/\D/g, "");
+    const cleanName = ktpFullName.trim();
+    const hasAnyInput = Boolean(cleanNik || ktpImagePreview || ktpImageName);
+
+    if (!requireFields && !hasAnyInput) {
+      return undefined;
+    }
+
+    if (!cleanName) {
+      setKtpError("Nama lengkap sesuai KTP wajib diisi.");
+      return null;
+    }
+    if (cleanNik.length !== 16) {
+      setKtpError("NIK harus terdiri dari tepat 16 digit angka.");
+      return null;
+    }
+    if (!ktpImagePreview) {
+      setKtpError("Unggah foto KTP terlebih dahulu untuk verifikasi.");
+      return null;
+    }
+
+    setKtpError(null);
+    return {
+      fullNameOnKtp: cleanName,
+      nik: cleanNik,
+      ktpImageName: ktpImageName || "ktp-document.jpg",
+      ktpImagePreview,
+      status: "verified",
+      submittedAt: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+    };
+  };
+
   const handleStoreSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!storeName.trim()) return;
     const resolvedCategory =
       storeCategory === "Others" ? customCategory.trim() : storeCategory;
     if (!resolvedCategory) return;
+
+    const ktpResult = buildKtpPayload(false);
+    if (ktpResult === null) return;
+
     onSaveStore({
       name: storeName,
       tagline: storeTagline,
@@ -226,8 +307,17 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
       campusLocation: storeLocation,
       contactPhone: storePhone,
       accentColor: storeColor,
+      ktpVerification: ktpResult,
     });
     setShowStoreForm(false);
+  };
+
+  const handleStandaloneKtpSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const ktpResult = buildKtpPayload(true);
+    if (!ktpResult) return;
+    onUpdateKtp(ktpResult);
+    setShowKtpModal(false);
   };
 
   const openEditListing = (item: MarketplaceItem) => {
@@ -464,6 +554,115 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
                 </div>
               </div>
 
+              {/* Seller Identity — Verifikasi KTP */}
+              <div className="pt-4 border-t border-[#EDE5FF] space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CreditCard className="w-4 h-4 text-[#4B20DF]" />
+                    <div>
+                      <h2 className="text-sm font-bold text-[#25232D]">
+                        Seller Identity · Verifikasi KTP
+                      </h2>
+                      <p className="text-[11px] text-[#77718F]">
+                        Verifikasi identitas penjual dengan e-KTP untuk badge kepercayaan pembeli
+                      </p>
+                    </div>
+                  </div>
+                  {userStore?.ktpVerification?.status === "verified" && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg shrink-0">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      KTP Verified
+                    </span>
+                  )}
+                </div>
+
+                {ktpError && (
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                    {ktpError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#25232D] mb-1">
+                      Nama Lengkap (sesuai KTP)
+                    </label>
+                    <input
+                      type="text"
+                      value={ktpFullName}
+                      onChange={(e) => setKtpFullName(e.target.value)}
+                      placeholder="Sesuai e-KTP Anda"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#EDE5FF] text-sm outline-none focus:border-[#4B20DF]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#25232D] mb-1">
+                      NIK (16 Digit)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={16}
+                      value={ktpNik}
+                      onChange={(e) => setKtpNik(e.target.value.replace(/\D/g, "").slice(0, 16))}
+                      placeholder="517102xxxxxxxxxx"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#EDE5FF] text-sm tabular-nums outline-none focus:border-[#4B20DF]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#25232D] mb-1.5">
+                    Foto e-KTP
+                  </label>
+                  {ktpImagePreview ? (
+                    <div className="p-3 rounded-2xl border border-[#EDE5FF] bg-[#F9F7FF] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={ktpImagePreview}
+                          alt="Preview KTP"
+                          className="w-20 h-13 rounded-lg object-cover border border-[#EDE5FF] shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[#25232D] truncate">
+                            {ktpImageName || "e-KTP uploaded"}
+                          </div>
+                          <div className="text-[11px] text-emerald-700 font-semibold">
+                            Siap diverifikasi
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setKtpImagePreview("");
+                          setKtpImageName("");
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 shrink-0"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border border-dashed border-[#4B20DF]/40 bg-[#F9F7FF] hover:bg-[#EDE5FF]/40 cursor-pointer transition-colors text-center">
+                      <Upload className="w-5 h-5 text-[#4B20DF]" />
+                      <span className="text-xs font-bold text-[#4B20DF]">
+                        Upload Foto KTP (JPG / PNG)
+                      </span>
+                      <span className="text-[11px] text-[#77718F]">
+                        Pastikan NIK dan nama pada KTP terlihat jelas
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleKtpFileChange}
+                        className="sr-only"
+                      />
+                    </label>
+                  )}
+                </div>
+              </div>
+
               <button
                 type="submit"
                 className="w-full h-12 rounded-xl bg-[#4B20DF] hover:bg-[#301078] text-white font-bold text-sm transition-colors"
@@ -558,6 +757,68 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
               </button>
             </div>
           </div>
+        </section>
+
+        {/* Seller Identity & KTP Verification Card */}
+        <section className="bg-white rounded-3xl border border-[#EDE5FF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                userStore.ktpVerification?.status === "verified"
+                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  : "bg-[#FFF6DA] text-[#D99200]"
+              }`}
+            >
+              {userStore.ktpVerification?.status === "verified" ? (
+                <ShieldCheck className="w-6 h-6" />
+              ) : (
+                <CreditCard className="w-6 h-6" />
+              )}
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-[#4B20DF]">Seller Identity</span>
+                <span
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                    userStore.ktpVerification?.status === "verified"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-[#FFF6DA] text-[#9A6700]"
+                  }`}
+                >
+                  {userStore.ktpVerification?.status === "verified"
+                    ? "KTP Verified"
+                    : "Belum Verifikasi KTP"}
+                </span>
+              </div>
+              {userStore.ktpVerification?.status === "verified" ? (
+                <p className="text-xs text-[#77718F] mt-1 tabular-nums">
+                  {userStore.ktpVerification.fullNameOnKtp} · NIK{" "}
+                  {userStore.ktpVerification.nik.slice(0, 4)}••••••••
+                  {userStore.ktpVerification.nik.slice(-4)}
+                  {userStore.ktpVerification.submittedAt
+                    ? ` · Verified ${userStore.ktpVerification.submittedAt}`
+                    : ""}
+                </p>
+              ) : (
+                <p className="text-xs text-[#77718F] mt-1">
+                  Lengkapi verifikasi e-KTP Anda untuk meningkatkan kepercayaan pembeli di PIBMarket.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              syncStoreFormFromProfile(userStore);
+              setShowKtpModal(true);
+            }}
+            className="min-h-[40px] px-4 rounded-xl bg-[#EDE5FF] hover:bg-[#4B20DF] text-[#4B20DF] hover:text-white text-xs font-bold transition-colors shrink-0 self-start sm:self-center"
+          >
+            {userStore.ktpVerification?.status === "verified"
+              ? "Lihat / Ubah KTP"
+              : "Verifikasi KTP Sekarang"}
+          </button>
         </section>
 
         {/* Store Tabs */}
@@ -870,6 +1131,131 @@ export const MyStorePage: React.FC<MyStorePageProps> = ({
                 className="w-full h-11 rounded-xl bg-[#4B20DF] hover:bg-[#301078] text-white text-sm font-bold transition-colors"
               >
                 {editingItem ? "Update Listing" : "Publish to PIBMarket"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Standalone KTP Verification Modal */}
+      {showKtpModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#25232D]/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowKtpModal(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-3xl border border-[#EDE5FF] p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#EDE5FF] text-[#4B20DF] flex items-center justify-center">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-[#25232D]">
+                    Seller Identity · Verifikasi KTP
+                  </h2>
+                  <p className="text-[11px] text-[#77718F]">
+                    Data e-KTP disimpan aman secara lokal di perangkat Anda
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowKtpModal(false)}
+                aria-label="Close KTP verification"
+                className="p-1.5 text-[#77718F]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {ktpError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                {ktpError}
+              </div>
+            )}
+
+            <form onSubmit={handleStandaloneKtpSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#25232D] mb-1">
+                  Nama Lengkap (sesuai KTP)
+                </label>
+                <input
+                  type="text"
+                  value={ktpFullName}
+                  onChange={(e) => setKtpFullName(e.target.value)}
+                  placeholder="Sesuai e-KTP Anda"
+                  required
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#EDE5FF] text-sm outline-none focus:border-[#4B20DF]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#25232D] mb-1">
+                  NIK (16 Digit)
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={16}
+                  value={ktpNik}
+                  onChange={(e) => setKtpNik(e.target.value.replace(/\D/g, "").slice(0, 16))}
+                  placeholder="517102xxxxxxxxxx"
+                  required
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#EDE5FF] text-sm tabular-nums outline-none focus:border-[#4B20DF]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#25232D] mb-1.5">
+                  Foto e-KTP
+                </label>
+                {ktpImagePreview ? (
+                  <div className="p-3 rounded-2xl border border-[#EDE5FF] bg-[#F9F7FF] flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={ktpImagePreview}
+                        alt="Preview KTP"
+                        className="w-20 h-13 rounded-lg object-cover border border-[#EDE5FF] shrink-0"
+                      />
+                      <span className="text-xs font-bold text-[#25232D] truncate">
+                        {ktpImageName || "e-KTP uploaded"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setKtpImagePreview("");
+                        setKtpImageName("");
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 shrink-0"
+                    >
+                      Ganti
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex flex-col items-center justify-center gap-1.5 p-5 rounded-2xl border border-dashed border-[#4B20DF]/40 bg-[#F9F7FF] hover:bg-[#EDE5FF]/40 cursor-pointer transition-colors text-center">
+                    <Upload className="w-5 h-5 text-[#4B20DF]" />
+                    <span className="text-xs font-bold text-[#4B20DF]">
+                      Upload Foto KTP (JPG / PNG)
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleKtpFileChange}
+                      className="sr-only"
+                    />
+                  </label>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full h-11 rounded-xl bg-[#4B20DF] hover:bg-[#301078] text-white text-sm font-bold transition-colors"
+              >
+                Simpan & Verifikasi KTP
               </button>
             </form>
           </div>

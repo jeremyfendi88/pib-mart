@@ -62,13 +62,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </button>
       </div>
 
-      <div className="p-3.5 flex flex-col flex-1 justify-between gap-2.5">
+      <div className="p-3 sm:p-3.5 flex flex-col flex-1 justify-between gap-2.5">
         <div>
           <div className="flex items-center gap-1.5 text-xs text-[#77718F] mb-1">
             <button
               type="button"
               onClick={() => onSelectStore?.(item.storeId)}
-              className="hover:text-[#4B20DF] font-medium truncate transition-colors inline-flex items-center gap-1"
+              className="min-w-0 hover:text-[#4B20DF] font-medium truncate transition-colors inline-flex items-center gap-1"
             >
               <span className="truncate">{item.sellerName}</span>
               {item.sellerVerified && (
@@ -84,7 +84,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             onClick={() => onSelect(item)}
             className="text-left w-full"
           >
-            <h3 className="font-bold text-[15px] leading-snug text-[#25232D] group-hover:text-[#4B20DF] transition-colors line-clamp-2">
+            <h3 className="font-bold text-sm sm:text-[15px] leading-snug text-[#25232D] group-hover:text-[#4B20DF] transition-colors line-clamp-2">
               {item.name}
             </h3>
           </button>
@@ -97,13 +97,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-end justify-between gap-2 pt-1">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pt-1">
           <div className="min-w-0">
-            <div className="text-[16px] font-extrabold text-[#4B20DF] tabular-nums leading-tight">
+            <div className="text-[15px] sm:text-[16px] font-extrabold text-[#4B20DF] tabular-nums leading-tight truncate">
               {formatRupiah(item.price)}
             </div>
             {item.originalPrice && (
-              <div className="text-[11px] text-[#77718F] line-through tabular-nums">
+              <div className="text-[11px] text-[#77718F] line-through tabular-nums truncate">
                 {formatRupiah(item.originalPrice)}
               </div>
             )}
@@ -113,7 +113,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             type="button"
             onClick={() => onAddToCart(item)}
             aria-label={`Add ${item.name} to cart`}
-            className="min-h-[40px] px-3 rounded-xl bg-[#EDE5FF] hover:bg-[#4B20DF] text-[#4B20DF] hover:text-white font-semibold text-xs inline-flex items-center gap-1 transition-colors shrink-0 active:scale-[0.97]"
+            className="w-full sm:w-auto min-h-[38px] sm:min-h-[40px] px-3 rounded-xl bg-[#EDE5FF] hover:bg-[#4B20DF] text-[#4B20DF] hover:text-white font-semibold text-xs inline-flex items-center justify-center gap-1 transition-colors shrink-0 active:scale-[0.97]"
           >
             <Plus className="w-4 h-4" />
             <span>Add</span>

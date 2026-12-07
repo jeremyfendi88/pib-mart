@@ -16,6 +16,7 @@ import type {
   PaymentMethod,
   ReviewItem,
   SellerChatMessage,
+  SellerKtpVerification,
   StoreProfile,
   UserProfile,
 } from "../types/marketplace";
@@ -401,6 +402,7 @@ export function useMarketplace() {
       campusLocation: string;
       contactPhone: string;
       accentColor: string;
+      ktpVerification?: SellerKtpVerification;
     }) => {
       setState((prev) => {
         const initials = payload.name
@@ -425,8 +427,25 @@ export function useMarketplace() {
           accentColor: payload.accentColor,
           initials,
           ownerUserId: prev.user?.id ?? "user-pib-demo",
+          ktpVerification: payload.ktpVerification ?? prev.userStore?.ktpVerification,
         };
         return { ...prev, userStore: newStore };
+      });
+    },
+    []
+  );
+
+  const updateStoreKtpVerification = useCallback(
+    (ktpVerification: SellerKtpVerification) => {
+      setState((prev) => {
+        if (!prev.userStore) return prev;
+        return {
+          ...prev,
+          userStore: {
+            ...prev.userStore,
+            ktpVerification,
+          },
+        };
       });
     },
     []
@@ -570,6 +589,7 @@ export function useMarketplace() {
     placeOrder,
     advanceOrderStage,
     createOrUpdateStore,
+    updateStoreKtpVerification,
     addListing,
     updateListing,
     deleteListing,
